@@ -249,9 +249,9 @@ body{font-family:'Noto Sans KR',-apple-system,BlinkMacSystemFont,sans-serif;font
       <input class="fi" id="f_name" placeholder="예) 김영희" autocomplete="name">
     </div>
     <div class="fg">
-      <label class="fl">휴대폰 뒷번호 4자리 <span class="req">*</span></label>
-      <input class="fi" id="f_last4" placeholder="1234" inputmode="numeric" maxlength="4" pattern="[0-9]*">
-      <div class="hint g">🔒 상담 매칭용으로만 사용됩니다</div>
+      <label class="fl">휴대폰 번호 <span class="req">*</span></label>
+      <input class="fi" id="f_phone" placeholder="010-1234-5678" inputmode="tel" maxlength="13" autocomplete="tel">
+      <div class="hint g">🔒 상담 연락용으로만 사용됩니다</div>
     </div>
     <div class="info-box blue" style="margin-top:4px;">
       📞 전화로 바로 상담 원하시면<br>
@@ -627,7 +627,7 @@ var TOTAL = 7;
 var S = 0;
 
 var D = {
-  name:'', last4:'', pref:'', model:'',
+  name:'', phone:'', last4:'', pref:'', model:'',
   sw:'', sh:'', szUnk:false,
   photos:[null,null,null], extraPhotos:[],
   top:'', pedal:'', cook:'', app:'', dehy:'',
@@ -693,9 +693,10 @@ function showStep() {
 function vld() {
   if (S === 0) {
     D.name = (document.getElementById('f_name').value || '').trim();
-    D.last4 = (document.getElementById('f_last4').value || '').trim();
+    D.phone = (document.getElementById('f_phone').value || '').trim().replace(/[^0-9]/g, '');
+    D.last4 = D.phone.slice(-4);
     if (!D.name) { showToast('성함을 입력해주세요'); return false; }
-    if (D.last4.length !== 4 || !/^\d{4}$/.test(D.last4)) { showToast('휴대폰 뒷번호 4자리를 입력해주세요'); return false; }
+    if (D.phone.length < 10 || D.phone.length > 11) { showToast('휴대폰 번호를 정확히 입력해주세요'); return false; }
   }
   if (S === 1) {
     D.model = (document.getElementById('f_model').value || '').trim();
@@ -858,6 +859,7 @@ function doSubmit() {
   var payload = {
     action: 'consultSubmit',
     name: D.name,
+    phone: D.phone,
     last4: D.last4,
     pref: D.pref,
     model: D.model,
